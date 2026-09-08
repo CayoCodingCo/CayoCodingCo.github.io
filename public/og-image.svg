@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#F7F8FA"/>
+  <circle cx="880" cy="290" r="340" fill="#DDEAFF" fill-opacity=".68"/>
+  <circle cx="938" cy="357" r="216" fill="#EEE8FF" fill-opacity=".8"/>
+  <rect x="82" y="86" width="58" height="58" rx="18" fill="#171717"/>
+  <path d="M119 103C115.6 100.3 111.35 98.95 106.3 98.95C95.93 98.95 88.5 106.5 88.5 122.1C88.5 137.7 95.93 145.25 106.3 145.25C111.35 145.25 115.6 143.9 119 141.2" stroke="white" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M118 122.1H125.7" stroke="#67A4FF" stroke-width="4.5" stroke-linecap="round"/>
+  <text x="160" y="124" fill="#171717" font-family="Inter, Arial, sans-serif" font-size="31" font-weight="650" letter-spacing="-1.2">Cayo Coding Co.</text>
+  <text x="82" y="268" fill="#4B84D6" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="5">DIGITAL EXPERIENCES ENGINEERED IN BELIZE</text>
+  <text x="82" y="374" fill="#171717" font-family="Inter, Arial, sans-serif" font-size="82" font-weight="700" letter-spacing="-4.5">Built to work.</text>
+  <text x="82" y="466" fill="#171717" font-family="Inter, Arial, sans-serif" font-size="82" font-weight="700" letter-spacing="-4.5">Built to last.</text>
+  <text x="84" y="543" fill="#555A64" font-family="Inter, Arial, sans-serif" font-size="25">Websites, e-commerce, and automation for businesses that run.</text>
+</svg>
