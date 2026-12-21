@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Mail, MessageCircle, Send } from 'lucide-react';
 import { useLang } from '@/i18n/LangContext';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
@@ -7,18 +7,32 @@ export function Contact() {
   const { t } = useLang();
   const ref = useScrollReveal<HTMLDivElement>();
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [cooldown, setCooldown] = useState(false);
+
+  useEffect(() => {
+    if (!cooldown) return;
+    const timer = window.setTimeout(() => setCooldown(false), 30_000);
+    return () => window.clearTimeout(timer);
+  }, [cooldown]);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (cooldown || status === 'loading') return;
     setStatus('loading');
 
     const form = e.currentTarget;
     const formData = new FormData(form);
+    if (formData.has('botcheck')) {
+      setStatus('success');
+      form.reset();
+      return;
+    }
     const data = {
       name: formData.get('name'),
       contact: formData.get('contact'),
       type: formData.get('type'),
       description: formData.get('description'),
+      botcheck: false,
     };
 
     try {
@@ -27,7 +41,7 @@ export function Contact() {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           access_key: 'c540f62b-0008-48a2-a157-f7da274cee9d',
-          subject: 'New project inquiry — Cayo Coding Co.',
+          subject: 'New project inquiry: Cayo Coding Co.',
           from_name: 'Cayo Coding Co. Website',
           ...data,
         }),
@@ -35,6 +49,7 @@ export function Contact() {
 
       if (response.ok) {
         setStatus('success');
+        setCooldown(true);
         form.reset();
       } else {
         setStatus('error');
@@ -81,6 +96,7 @@ export function Contact() {
       {/* Form */}
       <div className="reveal mt-20 mx-auto max-w-xl">
         <form onSubmit={handleSubmit} className="space-y-6">
+          <input type="checkbox" name="botcheck" tabIndex={-1} aria-hidden="true" autoComplete="off" style={{ display: 'none' }} />
           <div>
             <label className="mb-2 block text-sm font-medium text-ink">
               {t.contact.form.name}
@@ -88,6 +104,7 @@ export function Contact() {
             <input
               type="text"
               name="name"
+              maxLength={100}
               required
               className="w-full rounded-xl border border-line bg-white px-4 py-3.5 text-base text-ink shadow-sm outline-none transition-colors placeholder:text-ink-muted focus:border-accent focus:ring-1 focus:ring-accent"
             />
@@ -100,6 +117,7 @@ export function Contact() {
             <input
               type="text"
               name="contact"
+              maxLength={150}
               required
               className="w-full rounded-xl border border-line bg-white px-4 py-3.5 text-base text-ink shadow-sm outline-none transition-colors placeholder:text-ink-muted focus:border-accent focus:ring-1 focus:ring-accent"
             />
@@ -124,6 +142,7 @@ export function Contact() {
             </label>
             <textarea
               name="description"
+              maxLength={2000}
               rows={4}
               placeholder={t.contact.form.descPlaceholder}
               required
@@ -133,7 +152,7 @@ export function Contact() {
 
           <button
             type="submit"
-            disabled={status === 'loading' || status === 'success'}
+            disabled={status === 'loading' || cooldown}
             className="inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3.5 text-base font-medium text-white transition-all hover:bg-accent-hover hover:gap-3 disabled:opacity-60"
           >
             {t.contact.form.submit}

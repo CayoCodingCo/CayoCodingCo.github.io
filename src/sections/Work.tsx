@@ -1,22 +1,96 @@
 import { useState } from 'react';
-import { ArrowUpRight, Layers3 } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { useLang } from '@/i18n/LangContext';
-import { useScrollReveal } from '@/hooks/useScrollReveal';
-import { BrowserMockup } from '@/components/BrowserMockup';
 
-type Project = { id: string; tag: string; title: string; desc: string; link: string; url: string; href: string; accent: string };
-function LiveProject({ project }: { project: Project }) { return <BrowserMockup url={project.url} className="h-full"><div className="relative aspect-[16/10] overflow-hidden bg-white"><iframe title={`${project.title} live website`} src={project.href} loading="lazy" tabIndex={-1} className="pointer-events-none h-[200%] w-[200%] origin-top-left scale-50 border-0" /><div className="pointer-events-none absolute inset-0 border border-black/5" /></div></BrowserMockup>; }
+type ProjectKey = 'sabor' | 'crystal' | 'aroma' | 'caribbean' | 'aura';
+type Project = {
+  key: ProjectKey;
+  name: string;
+  url: string;
+  hostname: string;
+  tag: 'client' | 'concept';
+  desktop: string;
+  mobile?: string;
+};
+
+const projects: Project[] = [
+  { key: 'sabor', name: 'Sabor del Cayo', url: 'https://sabordelcayoonline.vercel.app/', hostname: 'sabordelcayoonline.vercel.app', tag: 'concept', desktop: 'sabor-desktop.webp', mobile: 'sabor-mobile.webp' },
+  { key: 'crystal', name: 'Crystal Clear Pool Care', url: 'https://crystalclearpoolcare.vercel.app/', hostname: 'crystalclearpoolcare.vercel.app', tag: 'client', desktop: 'crystal-desktop.webp', mobile: 'crystal-mobile.webp' },
+  { key: 'aroma', name: 'Aroma and Craft', url: 'https://aromacraft-sigma.vercel.app/', hostname: 'aromacraft-sigma.vercel.app', tag: 'concept', desktop: 'aroma-desktop.webp', mobile: 'aroma-mobile.webp' },
+  { key: 'caribbean', name: 'Caribbean Estates', url: 'https://caribbean-dreams.vercel.app/', hostname: 'caribbean-dreams.vercel.app', tag: 'concept', desktop: 'caribbean-card.webp' },
+  { key: 'aura', name: 'Aura Beauty', url: 'https://aura-beauty-snowy.vercel.app/', hostname: 'aura-beauty-snowy.vercel.app', tag: 'concept', desktop: 'aura-card.webp' },
+];
+
+function ProjectImage({ file, name, alt, width, height }: {
+  file: string; name: string; alt: string; width: number; height: number;
+}) {
+  const [failed, setFailed] = useState(false);
+  return failed ? <div className="cc-image-fallback">{name}</div> : (
+    <img src={`${import.meta.env.BASE_URL}work/${file}`} alt={`${name}: ${alt}`}
+      width={width} height={height} loading="lazy" decoding="async" onError={() => setFailed(true)} />
+  );
+}
+
+function ProjectDetails({ project }: { project: Project }) {
+  const { t } = useLang();
+  return (
+    <div className="cc-project-details">
+      <span className={`cc-project-tag is-${project.tag}`}>{project.tag === 'client' ? t.work.clientTag : t.work.conceptTag}</span>
+      <h3>{project.name}</h3>
+      <p>{t.work[project.key]}</p>
+      <a href={project.url} target="_blank" rel="noopener noreferrer">
+        {t.work.visit} <ArrowUpRight size={17} aria-hidden="true" />
+      </a>
+    </div>
+  );
+}
+
+function ProjectRow({ project }: { project: Project }) {
+  const { t } = useLang();
+  return (
+    <article className="cc-project-row">
+      <div className="cc-project-media">
+        <div className="cc-browser">
+          <div className="cc-browser-bar" aria-hidden="true">
+            <span className="cc-browser-dots"><i /><i /><i /></span>
+            <span className="cc-address">{project.hostname}</span>
+          </div>
+          <div className="cc-browser-screen">
+            <ProjectImage file={project.desktop} name={project.name} alt={t.work.desktop} width={1600} height={727} />
+          </div>
+        </div>
+        {project.mobile && <div className="cc-phone">
+          <ProjectImage file={project.mobile} name={project.name} alt={t.work.mobile} width={600} height={857} />
+        </div>}
+      </div>
+      <ProjectDetails project={project} />
+    </article>
+  );
+}
 
 export function Work() {
-  const { t } = useLang(); const revealRef = useScrollReveal<HTMLDivElement>();
-  const projects: Project[] = [
-    { id: 'crystal', tag: t.work.crystal.tag, title: t.work.crystal.title, desc: t.work.crystal.desc, link: t.work.crystal.link, url: 'crystalclearpoolcare.com', href: 'https://crystalclearpoolcare.vercel.app/', accent: '#0EA5E9' },
-    { id: 'caribbean', tag: t.work.caribbean.tag, title: t.work.caribbean.title, desc: t.work.caribbean.desc, link: t.work.caribbean.link, url: 'caribbeanestates.com', href: 'https://caribbean-dreams.vercel.app/', accent: '#D97706' },
-    { id: 'sabor', tag: t.work.sabor.tag, title: t.work.sabor.title, desc: t.work.sabor.desc, link: t.work.sabor.link, url: 'sabordelcayo.com', href: 'https://cayocodingco.github.io/sabordelcayotemplate/', accent: '#EA580C' },
-  ];
-  const [active, setActive] = useState(0); const ordered = [projects[active], ...projects.filter((_, index) => index !== active)];
-  return <section id="work" ref={revealRef} className="relative overflow-hidden bg-carbon px-6 py-20 lg:py-28"><div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(59,130,246,0.06),transparent_38%)]" /><div className="relative mx-auto max-w-6xl"><p className="reveal mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-ink-muted">{t.work.label}</p><h2 className="reveal reveal-delay-1 max-w-3xl text-4xl font-bold tracking-tightest text-ink sm:text-5xl lg:text-6xl text-balance">{t.work.title}</h2><p className="reveal reveal-delay-2 mt-6 max-w-xl text-lg text-ink-soft leading-relaxed">{t.work.intro}</p>
-    <div className="reveal reveal-delay-3 mt-16 grid gap-12 lg:grid-cols-[1.35fr_0.65fr] lg:items-center"><div className="perspective-2000 relative mx-auto h-[285px] w-full max-w-3xl sm:h-[420px]">{ordered.map((project, index) => { const transforms = ['translate3d(0,0,80px) scale(1) rotateY(0deg) rotateX(2deg)', 'translate3d(-12%,10%,0) scale(0.94) rotateY(18deg) rotateX(4deg)', 'translate3d(13%,13%,-70px) scale(0.9) rotateY(-18deg) rotateX(5deg)']; return <button key={project.id} onClick={() => setActive(projects.indexOf(project))} aria-label={`Show ${project.title}`} className="cc-work-card absolute inset-x-[5%] top-0 block w-[90%] text-left hover:brightness-105" style={{ transform: transforms[index], zIndex: 3 - index, opacity: index === 0 ? 1 : 0.75 }}><LiveProject project={project} /></button>; })}</div>
-      <div className="lg:pl-5"><div className="mb-7 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-ink-muted"><Layers3 className="h-4 w-4 text-accent" /> {t.work.select}</div><div className="space-y-3">{projects.map((project, index) => <button key={project.id} onClick={() => setActive(index)} className={`group w-full rounded-2xl border p-5 text-left transition-all ${index === active ? 'border-line-bright bg-white shadow-[0_20px_45px_-30px_rgba(23,23,23,0.25)]' : 'border-line-soft bg-white/60 hover:border-line hover:bg-white'}`}><span className="text-xs font-semibold uppercase tracking-[0.16em]" style={{ color: project.accent }}>{project.tag}</span><span className="mt-2 block text-xl font-semibold tracking-tighter text-ink">{project.title}</span></button>)}</div><div className="mt-8 rounded-2xl border border-line-soft bg-white p-6"><p className="text-lg leading-relaxed text-ink-soft">{projects[active].desc}</p><a href={projects[active].href} target="_blank" rel="noopener noreferrer" className="group mt-5 inline-flex items-center gap-2 text-sm font-semibold text-accent transition-all hover:gap-3 hover:text-accent-hover">{projects[active].link}<ArrowUpRight className="h-4 w-4" /></a></div></div></div>
-    <p className="reveal mt-12 text-center text-sm text-ink-muted">{t.work.hint}</p></div></section>;
+  const { t } = useLang();
+  return (
+    <section id="work" className="cc-work pb-10 lg:pb-20">
+      <div className="cc-work-inner">
+        <p className="cc-work-label">{t.work.label}</p>
+        <h2>{t.work.title}</h2>
+        <p className="cc-work-intro">{t.work.intro}</p>
+        <div className="cc-project-rows">
+          {projects.slice(0, 3).map(project => <ProjectRow key={project.key} project={project} />)}
+        </div>
+        <h3 className="cc-more-heading">{t.work.more}</h3>
+        <div className="cc-concept-grid">
+          {projects.slice(3).map(project => (
+            <article key={project.key} className="cc-concept-card">
+              <div className="cc-concept-image">
+                <ProjectImage file={project.desktop} name={project.name} alt={t.work.screenshot} width={1600} height={672} />
+              </div>
+              <ProjectDetails project={project} />
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 }

@@ -13,7 +13,7 @@ export function Capabilities() {
   ];
 
   return (
-    <section ref={ref} className="bg-carbon px-6 py-20 lg:py-28">
+    <section id="services" ref={ref} className="bg-carbon px-6 pt-16 pb-20 lg:pt-20 lg:pb-28">
       <div className="mx-auto max-w-5xl">
         <p className="reveal mb-4 text-xs font-medium uppercase tracking-[0.2em] text-ink-muted">
           {t.capabilities.label}

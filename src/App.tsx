@@ -4,7 +4,6 @@ import { Hero } from '@/sections/Hero';
 import { Capabilities } from '@/sections/Capabilities';
 import { Process } from '@/sections/Process';
 import { Work } from '@/sections/Work';
-import { Services } from '@/sections/Services';
 import { About } from '@/sections/About';
 import { Contact } from '@/sections/Contact';
 import { Footer } from '@/sections/Footer';
@@ -16,10 +15,9 @@ function App() {
         <NavBar />
         <main>
           <Hero />
+          <Work />
           <Capabilities />
           <Process />
-          <Work />
-          <Services />
           <About />
           <Contact />
         </main>
